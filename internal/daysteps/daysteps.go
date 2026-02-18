@@ -2,6 +2,7 @@ package daysteps
 
 import (
 	"fmt"
+	"log"
 	"strconv"
 	"strings"
 	"time"
@@ -30,7 +31,7 @@ func parsePackage(data string) (int, time.Duration, error) {
 	// Преобразуем количество шагов из слайса в целое число
 	steps, err := strconv.Atoi(r[0])
 	if err != nil {
-		return 0, 0, fmt.Errorf("ошибка при преобразовании количества шагов в int: %w", err)
+		return 0, 0, err
 	}
 
 	// Проверяем, что количество шагов больше 0
@@ -41,7 +42,10 @@ func parsePackage(data string) (int, time.Duration, error) {
 	// Преобразуем время из слайса во параметр времени
 	duration, err := time.ParseDuration(r[1])
 	if err != nil {
-		return 0, 0, fmt.Errorf("ошибка при преобразовании продолжительности в time.Duration: %w", err)
+		return 0, 0, err
+	}
+	if duration <= 0 {
+		return 0, 0, fmt.Errorf("продожительность должна быть больше 0")
 	}
 
 	// Если нет ошибок, возвращаем количество шагов, продолжительность и проверка ошибки
@@ -55,7 +59,7 @@ func DayActionInfo(data string, weight, height float64) string {
 	// Получаем данные: шаги и продолжительность прогулки
 	steps, duration, err := parsePackage(data)
 	if err != nil {
-		fmt.Println("Ошибка:", err)
+		log.Println(err)
 		return ""
 	}
 
@@ -71,9 +75,12 @@ func DayActionInfo(data string, weight, height float64) string {
 	distanceKm := distanceMeters / mInKm
 
 	// Вычисляем количество калорий
-	calories, _ := spentcalories.WalkingSpentCalories(steps, weight, height, duration)
-
-	result := fmt.Sprintf("Количество шагов: %d.\nДистанция составила %.2f км.\nВы сожгли %.2f ккал.",
+	calories, err := spentcalories.WalkingSpentCalories(steps, weight, height, duration)
+	if err != nil {
+		log.Println(err)
+		return ""
+	}
+	result := fmt.Sprintf("Количество шагов: %d.\nДистанция составила %.2f км.\nВы сожгли %.2f ккал.\n",
 		steps, distanceKm, calories)
 
 	return result

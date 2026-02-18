@@ -30,8 +30,11 @@ func parseTraining(data string) (int, string, time.Duration, error) {
 
 	// Преобразуем количество шагов в целое число
 	steps, err := strconv.Atoi(d[0])
-	if err != nil {
-		return 0, "", 0, fmt.Errorf("ошибка при преобразовании количества шагов в int: %w", err)
+	if err != nil || steps <= 0 {
+		if steps <= 0 {
+			err = fmt.Errorf("количество шагов должно быть больше 0")
+		}
+		return 0, "", 0, err
 	}
 
 	// Получаем вид активности
@@ -39,8 +42,11 @@ func parseTraining(data string) (int, string, time.Duration, error) {
 
 	// Преобразовываем время в параметр времени
 	duration, err := time.ParseDuration(d[2])
-	if err != nil {
-		return 0, "", 0, fmt.Errorf("ошибка при преобразовании продолжительности в time.Duration: %w", err)
+	if err != nil || duration <= 0 {
+		if duration <= 0 {
+			err = fmt.Errorf("Продолжительность должна быть большее 0")
+		}
+		return 0, "", 0, err
 	}
 
 	// Если всё прошло без ошибок, возвращаем количество шагов, вид активности, продолжительность и nil
@@ -113,7 +119,7 @@ func TrainingInfo(data string, weight, height float64) (string, error) {
 		return "", err
 	}
 
-	result := fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f",
+	result := fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n",
 		activity, duration.Hours(), distance, mean, calories)
 
 	return result, nil
